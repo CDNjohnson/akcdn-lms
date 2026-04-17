@@ -1,0 +1,599 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);color:var(--color-text-primary);font-size:14px}
+.app{display:flex;min-height:700px}
+.sidebar{width:210px;flex-shrink:0;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;padding:0}
+.logo-wrap{padding:16px 18px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.logo{font-size:15px;font-weight:500;letter-spacing:-0.01em}
+.logo-ak{color:#1D9E75}.logo-cdn{color:var(--color-text-primary)}
+.logo-sub{font-size:10px;color:var(--color-text-tertiary);margin-top:2px;text-transform:uppercase;letter-spacing:0.07em}
+.grade-selector{padding:10px 18px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.grade-label{font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-text-tertiary);margin-bottom:6px}
+.grade-pills{display:flex;flex-wrap:wrap;gap:4px}
+.gp{padding:3px 8px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);font-size:11px;cursor:pointer;color:var(--color-text-secondary)}
+.gp.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-text-tertiary);padding:12px 18px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;color:var(--color-text-secondary);border-left:2px solid transparent;font-size:13px;transition:all 0.12s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{color:#1D9E75;border-left-color:#1D9E75;background:var(--color-background-secondary);font-weight:500}
+.ni{width:15px;height:15px;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:11px 22px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-title{font-size:14px;font-weight:500}
+.grade-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#E1F5EE;color:#085041;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.role-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.avatar{width:28px;height:28px;border-radius:50%;background:#9FE1CB;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#085041}
+.ai-toggle{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#E1F5EE;border:0.5px solid #5DCAA5;cursor:pointer;font-size:12px;color:#085041;font-weight:500}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75}
+.content{padding:20px 22px;flex:1;overflow-y:auto}
+.view{display:none}.view.active{display:block}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em}
+.metric-val{font-size:20px;font-weight:500}
+.mv-green{color:#1D9E75}.mv-blue{color:#378ADD}.mv-amber{color:#BA7517}.mv-coral{color:#D85A30}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.sec-label{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em}
+.prog-bar{height:4px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;margin:5px 0}
+.prog-fill{height:100%;background:#1D9E75;border-radius:4px}
+.xp-track{height:7px;background:var(--color-background-secondary);border-radius:7px;overflow:hidden;margin:4px 0}
+.xp-fill{height:100%;background:#1D9E75;border-radius:7px}
+.act-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.act-row:last-child{border-bottom:none}
+.act-icon{width:30px;height:30px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.act-pts{font-size:11px;font-weight:500;color:#1D9E75}
+.course-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;cursor:pointer}
+.course-thumb{height:70px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.course-body{padding:10px 12px}
+.course-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.course-meta{font-size:11px;color:var(--color-text-secondary);margin-bottom:7px}
+.quiz-opt{display:flex;align-items:center;gap:8px;padding:9px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:7px;cursor:pointer;font-size:13px;transition:all 0.12s}
+.quiz-opt:hover{border-color:#5DCAA5;background:#E1F5EE}
+.quiz-opt.sel{border-color:#1D9E75;background:#E1F5EE;color:#085041;font-weight:500}
+.quiz-opt.corr{border-color:#1D9E75;background:#E1F5EE}
+.quiz-opt.wrng{border-color:#E24B4A;background:#FCEBEB}
+.qfb{padding:10px 12px;border-radius:var(--border-radius-md);font-size:12px;margin-top:7px;display:none;line-height:1.5}
+.qfb.show{display:block}
+.qfb.corr{background:#E1F5EE;color:#085041}
+.qfb.wrng{background:#FCEBEB;color:#501313}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.pri{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.btn.pri:hover{background:#0F6E56}
+.btn-row{display:flex;gap:7px;margin-top:12px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.lb-row:last-child{border-bottom:none}
+.lb-row.me{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 8px;border:none;margin:1px 0}
+.lb-rank{width:22px;font-size:12px;font-weight:500;color:var(--color-text-secondary);text-align:center}
+.lb-rank.gold{color:#BA7517}.lb-rank.silver{color:#888780}.lb-rank.bronze{color:#D85A30}
+.lb-name{flex:1;font-size:13px;font-weight:500}
+.lb-xp{font-size:11px;color:var(--color-text-secondary)}
+.sm-badge{font-size:10px;padding:2px 6px;border-radius:20px;background:#E1F5EE;color:#085041}
+.t-table{width:100%;border-collapse:collapse;font-size:12px}
+.t-table th{text-align:left;padding:7px 10px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-secondary);font-weight:500}
+.t-table td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.t-table tr:last-child td{border-bottom:none}
+.sp{font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500}
+.sp.on{background:#E1F5EE;color:#085041}
+.sp.bh{background:#FAECE7;color:#712B13}
+.sp.ex{background:#EAF3DE;color:#3B6D11}
+.filter-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:3px 10px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);font-size:11px;cursor:pointer;color:var(--color-text-secondary)}
+.chip.active{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.ai-panel{position:relative;display:flex;flex-direction:column;height:100%}
+.ai-header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:12px}
+.ai-avatar{width:36px;height:36px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0}
+.ai-name{font-size:14px;font-weight:500}
+.ai-desc{font-size:11px;color:var(--color-text-secondary)}
+.ai-grade-info{font-size:11px;padding:2px 8px;border-radius:20px;background:#E1F5EE;color:#085041;margin-left:auto}
+.chat-wrap{flex:1;overflow-y:auto;margin-bottom:12px;min-height:260px;max-height:320px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.msg-bubble{max-width:80%;padding:9px 12px;border-radius:var(--border-radius-lg);font-size:13px;line-height:1.55}
+.msg.ai .msg-bubble{background:var(--color-background-secondary);color:var(--color-text-primary);border-bottom-left-radius:4px}
+.msg.user .msg-bubble{background:#1D9E75;color:#fff;border-bottom-right-radius:4px}
+.msg-av{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.ai-input-row{display:flex;gap:8px;align-items:center}
+.ai-input-row input{flex:1;padding:8px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;outline:none}
+.send-btn{width:34px;height:34px;border-radius:var(--border-radius-md);background:#1D9E75;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.quick-btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qbtn{padding:4px 10px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);font-size:11px;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-primary)}
+.qbtn:hover{border-color:#5DCAA5;color:#085041;background:#E1F5EE}
+.typing{display:flex;gap:4px;align-items:center;padding:9px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border-bottom-left-radius:4px;width:fit-content}
+.typing span{width:6px;height:6px;border-radius:50%;background:#5DCAA5;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.page-title{font-size:17px;font-weight:500;margin-bottom:2px}
+.page-sub{font-size:12px;color:var(--color-text-secondary);margin-bottom:16px}
+</style>
+
+<h2 class="sr-only">AKWAABA_CDN LMS — grade-based adaptive learning platform with AI tutor, courses, quiz engine, leaderboard, and teacher panel</h2>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo-wrap">
+      <div class="logo"><span class="logo-ak">AKWAABA</span><span class="logo-cdn">_CDN</span></div>
+      <div class="logo-sub">Adaptive learning platform</div>
+    </div>
+    <div class="grade-selector">
+      <div class="grade-label">Your grade</div>
+      <div class="grade-pills">
+        <div class="gp" onclick="setGrade(1,this)">1</div>
+        <div class="gp" onclick="setGrade(2,this)">2</div>
+        <div class="gp" onclick="setGrade(3,this)">3</div>
+        <div class="gp" onclick="setGrade(4,this)">4</div>
+        <div class="gp active" onclick="setGrade(5,this)">5</div>
+        <div class="gp" onclick="setGrade(6,this)">6</div>
+        <div class="gp" onclick="setGrade(7,this)">7</div>
+        <div class="gp" onclick="setGrade(8,this)">8</div>
+        <div class="gp" onclick="setGrade(9,this)">9</div>
+      </div>
+    </div>
+    <div class="nav-section">Student</div>
+    <div class="nav-item active" onclick="go('dashboard',this)">
+      <svg class="ni" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor" opacity="0.7"/><rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor" opacity="0.7"/><rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor" opacity="0.4"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" opacity="0.4"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="go('courses',this)">
+      <svg class="ni" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="4" rx="1" fill="currentColor" opacity="0.7"/><rect x="2" y="8" width="8" height="2" rx="1" fill="currentColor" opacity="0.5"/><rect x="2" y="12" width="5" height="2" rx="1" fill="currentColor" opacity="0.3"/></svg>
+      Courses
+    </div>
+    <div class="nav-item" onclick="go('quiz',this)">
+      <svg class="ni" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" opacity="0.7"/><text x="8" y="12" text-anchor="middle" font-size="9" fill="currentColor" font-weight="600">?</text></svg>
+      Quiz
+    </div>
+    <div class="nav-item" onclick="go('leaderboard',this)">
+      <svg class="ni" viewBox="0 0 16 16" fill="none"><rect x="1" y="9" width="4" height="6" rx="1" fill="currentColor" opacity="0.5"/><rect x="6" y="5" width="4" height="10" rx="1" fill="currentColor" opacity="0.7"/><rect x="11" y="7" width="4" height="8" rx="1" fill="currentColor" opacity="0.4"/></svg>
+      Leaderboard
+    </div>
+    <div class="nav-item" onclick="go('ai',this)">
+      <svg class="ni" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" opacity="0.7"/><circle cx="8" cy="8" r="2" fill="currentColor" opacity="0.8"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/></svg>
+      AI Tutor
+    </div>
+    <div class="nav-section">Teacher</div>
+    <div class="nav-item" onclick="go('teacher',this)">
+      <svg class="ni" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.5" opacity="0.7"/><path d="M1 14c0-3 2-5 5-5s5 2 5 5" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><path d="M12 7l2 2-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/></svg>
+      Class panel
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="grade-badge" id="grade-badge">Grade 5</div>
+      </div>
+      <div class="topbar-right">
+        <div class="ai-toggle" onclick="go('ai',document.querySelector('.nav-item:nth-child(8)'))">
+          <div class="ai-dot"></div>AI Tutor
+        </div>
+        <div class="role-badge" id="role-badge">Student</div>
+        <div class="avatar">JS</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-title">Good morning, Johnson</div>
+        <div class="page-sub" id="dash-sub">Grade 5 · 3 lessons due this week</div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Total XP</div><div class="metric-val mv-green">2,450</div></div>
+          <div class="metric"><div class="metric-label">Courses</div><div class="metric-val mv-blue">4 / 7</div></div>
+          <div class="metric"><div class="metric-label">Streak</div><div class="metric-val mv-amber">12 days</div></div>
+          <div class="metric"><div class="metric-label">Class rank</div><div class="metric-val mv-coral">#3</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="sec-label">Continue learning</div>
+            <div style="margin-bottom:10px">
+              <div style="font-size:13px;font-weight:500;margin-bottom:4px" id="course1-name">Fractions &amp; Decimals</div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary)"><span>Level 4</span><span>68%</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:68%"></div></div>
+            </div>
+            <div style="margin-bottom:12px">
+              <div style="font-size:13px;font-weight:500;margin-bottom:4px" id="course2-name">Reading Comprehension</div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary)"><span>Level 2</span><span>30%</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:30%"></div></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn pri" onclick="go('courses',document.querySelector('.nav-item:nth-child(6)'))">Browse courses</button>
+              <button class="btn" onclick="go('ai',document.querySelector('.nav-item:nth-child(8)'))">Ask AI tutor</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-label">Recent activity</div>
+            <div class="act-row"><div class="act-icon" style="background:#E1F5EE;font-size:13px">📗</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Completed quiz: Fractions</div><div style="font-size:11px;color:var(--color-text-secondary)">2 hours ago</div></div><div class="act-pts">+120 XP</div></div>
+            <div class="act-row"><div class="act-icon" style="background:#E6F1FB;font-size:13px">🔠</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Lesson: Vowel sounds</div><div style="font-size:11px;color:var(--color-text-secondary)">Yesterday</div></div><div class="act-pts">+80 XP</div></div>
+            <div class="act-row"><div class="act-icon" style="background:#FAEEDA;font-size:13px">⭐</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Earned streak badge</div><div style="font-size:11px;color:var(--color-text-secondary)">2 days ago</div></div><div class="act-pts">+50 XP</div></div>
+            <div class="act-row"><div class="act-icon" style="background:#EEEDFE;font-size:13px">🧮</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Lesson: Long division</div><div style="font-size:11px;color:var(--color-text-secondary)">3 days ago</div></div><div class="act-pts">+90 XP</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="sec-label">AI tutor recommendation for grade <span id="dash-grade-num">5</span></div>
+          <div id="dash-ai-tip" style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">Loading AI recommendation...</div>
+          <div class="btn-row" style="margin-top:10px"><button class="btn" onclick="go('ai',document.querySelector('.nav-item:nth-child(8)'))">Chat with AI tutor ↗</button></div>
+        </div>
+      </div>
+
+      <!-- COURSES -->
+      <div class="view" id="view-courses">
+        <div class="page-title">Course library</div>
+        <div class="page-sub" id="course-sub">Courses matched to grade 5</div>
+        <div class="filter-row">
+          <div class="chip active" onclick="setCat(this,'all')">All</div>
+          <div class="chip" onclick="setCat(this,'math')">Math</div>
+          <div class="chip" onclick="setCat(this,'reading')">Reading</div>
+          <div class="chip" onclick="setCat(this,'science')">Science</div>
+        </div>
+        <div class="grid3" id="course-grid">
+          <div class="course-card" data-cat="math"><div class="course-thumb" style="background:#E1F5EE">🔢</div><div class="course-body"><div class="course-title">Fractions &amp; Decimals</div><div class="course-meta">Math · 12 lessons · Grade 4–5</div><div class="prog-bar"><div class="prog-fill" style="width:68%"></div></div><div style="font-size:11px;color:#1D9E75;margin-top:3px">68% complete</div></div></div>
+          <div class="course-card" data-cat="reading"><div class="course-thumb" style="background:#E6F1FB">📖</div><div class="course-body"><div class="course-title">Reading Comprehension</div><div class="course-meta">Reading · 10 lessons · Grade 3–5</div><div class="prog-bar"><div class="prog-fill" style="width:30%"></div></div><div style="font-size:11px;color:#1D9E75;margin-top:3px">30% complete</div></div></div>
+          <div class="course-card" data-cat="science"><div class="course-thumb" style="background:#EEEDFE">🔬</div><div class="course-body"><div class="course-title">Life Science Basics</div><div class="course-meta">Science · 8 lessons · Grade 5</div><div class="prog-bar"><div class="prog-fill" style="width:10%"></div></div><div style="font-size:11px;color:#1D9E75;margin-top:3px">10% complete</div></div></div>
+          <div class="course-card" data-cat="math"><div class="course-thumb" style="background:#FAEEDA">📐</div><div class="course-body"><div class="course-title">Geometry &amp; Shapes</div><div class="course-meta">Math · 9 lessons · Grade 5–6</div><div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Not started</div></div></div>
+          <div class="course-card" data-cat="reading"><div class="course-thumb" style="background:#FAECE7">🗣️</div><div class="course-body"><div class="course-title">Phonics &amp; Vowels</div><div class="course-meta">Reading · 15 lessons · Grade 2–3</div><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div><div style="font-size:11px;color:#1D9E75;margin-top:3px">Completed</div></div></div>
+          <div class="course-card" data-cat="science"><div class="course-thumb" style="background:#EAF3DE">🌍</div><div class="course-body"><div class="course-title">Earth &amp; Space</div><div class="course-meta">Science · 11 lessons · Grade 6</div><div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Not started</div></div></div>
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div class="view" id="view-quiz">
+        <div class="page-title">Quiz engine</div>
+        <div class="page-sub" id="quiz-sub">Questions calibrated for grade 5</div>
+        <div class="grid2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div style="font-size:12px;color:var(--color-text-secondary)">Question <span id="qnum">1</span> of 4</div>
+              <div style="font-size:12px;font-weight:500;color:#1D9E75" id="qscore">Score: 0</div>
+            </div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:14px;line-height:1.6" id="qtext">Loading...</div>
+            <div id="qopts"></div>
+            <div class="qfb" id="qfb"></div>
+            <div class="btn-row">
+              <button class="btn pri" id="nxtbtn" onclick="nextQ()" style="display:none">Next →</button>
+              <button class="btn" id="rstbtn" onclick="restartQ()" style="display:none">Restart</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-label">Quiz stats</div>
+            <div class="metrics" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
+              <div class="metric"><div class="metric-label">Best</div><div class="metric-val mv-green">4/4</div></div>
+              <div class="metric"><div class="metric-label">Done</div><div class="metric-val mv-blue">17</div></div>
+              <div class="metric"><div class="metric-label">Avg</div><div class="metric-val mv-amber">78%</div></div>
+              <div class="metric"><div class="metric-label">Quiz XP</div><div class="metric-val mv-coral">860</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div class="view" id="view-leaderboard">
+        <div class="page-title">Leaderboard</div>
+        <div class="page-sub">Top learners this week · All grades</div>
+        <div class="grid2">
+          <div class="card">
+            <div class="sec-label">Weekly rankings</div>
+            <div class="lb-row"><div class="lb-rank gold">1</div><div class="avatar" style="background:#FAEEDA;color:#633806;width:24px;height:24px;font-size:9px">AK</div><div class="lb-name">Aisha K.</div><div class="sm-badge">Grade 6</div><div class="lb-xp">3,210 XP</div></div>
+            <div class="lb-row"><div class="lb-rank silver">2</div><div class="avatar" style="background:#E6F1FB;color:#0C447C;width:24px;height:24px;font-size:9px">TM</div><div class="lb-name">Tade M.</div><div class="sm-badge">Grade 5</div><div class="lb-xp">2,890 XP</div></div>
+            <div class="lb-row me"><div class="lb-rank bronze">3</div><div class="avatar" style="width:24px;height:24px;font-size:9px">JS</div><div class="lb-name" style="color:#1D9E75;font-weight:600">You</div><div class="sm-badge">Grade 5</div><div class="lb-xp">2,450 XP</div></div>
+            <div class="lb-row"><div class="lb-rank">4</div><div class="avatar" style="background:#EEEDFE;color:#3C3489;width:24px;height:24px;font-size:9px">BO</div><div class="lb-name">Bolu O.</div><div class="sm-badge">Grade 4</div><div class="lb-xp">2,100 XP</div></div>
+            <div class="lb-row"><div class="lb-rank">5</div><div class="avatar" style="background:#E1F5EE;color:#085041;width:24px;height:24px;font-size:9px">LR</div><div class="lb-name">Lena R.</div><div class="sm-badge">Grade 5</div><div class="lb-xp">1,980 XP</div></div>
+            <div class="lb-row"><div class="lb-rank">6</div><div class="avatar" style="background:#FCEBEB;color:#791F1F;width:24px;height:24px;font-size:9px">KP</div><div class="lb-name">Kofi P.</div><div class="sm-badge">Grade 3</div><div class="lb-xp">1,750 XP</div></div>
+          </div>
+          <div class="card">
+            <div class="sec-label">XP to next rank</div>
+            <div style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-bottom:3px"><span>You: 2,450</span><span>Rank 2: 2,890</span></div>
+              <div class="xp-track"><div class="xp-fill" style="width:72%"></div></div>
+              <div style="font-size:11px;color:#1D9E75;margin-top:4px">440 XP to rank #2</div>
+            </div>
+            <div class="sec-label">Your badges</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <div style="text-align:center;padding:7px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:18px">🔥</div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:3px">12-day streak</div></div>
+              <div style="text-align:center;padding:7px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:18px">🏆</div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:3px">Quiz master</div></div>
+              <div style="text-align:center;padding:7px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:18px">📚</div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:3px">5 courses</div></div>
+              <div style="text-align:center;padding:7px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);opacity:0.4"><div style="font-size:18px">🌟</div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:3px">Top 1 (locked)</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI TUTOR -->
+      <div class="view" id="view-ai">
+        <div class="page-title">AI Tutor</div>
+        <div class="page-sub" id="ai-sub">Personalised help for grade 5 — ask anything about your lessons</div>
+        <div class="grid2">
+          <div class="card ai-panel">
+            <div class="ai-header">
+              <div class="ai-avatar" style="font-size:16px">🎓</div>
+              <div><div class="ai-name">Akosua</div><div class="ai-desc">Your AKWAABA_CDN AI tutor</div></div>
+              <div class="ai-grade-info" id="ai-grade-label">Grade 5 mode</div>
+            </div>
+            <div class="quick-btns" id="quick-btns"></div>
+            <div class="chat-wrap" id="chat-wrap"></div>
+            <div class="ai-input-row">
+              <input type="text" id="ai-input" placeholder="Ask Akosua anything..." onkeydown="if(event.key==='Enter')sendMsg()">
+              <button class="send-btn" onclick="sendMsg()">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8l12-6-5 6 5 6-12-6z" fill="white"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-label">How Akosua helps you</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+              <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:var(--border-radius-md);background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">🧠</div><div><div style="font-size:13px;font-weight:500">Grade-aware explanations</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Akosua uses vocabulary and examples matched exactly to your grade level.</div></div></div>
+              <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:var(--border-radius-md);background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">🗺️</div><div><div style="font-size:13px;font-weight:500">Navigation guide</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Ask Akosua where to go next and she will recommend the right course or quiz.</div></div></div>
+              <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:var(--border-radius-md);background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">💡</div><div><div style="font-size:13px;font-weight:500">Concept breakdowns</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Stuck on a topic? Akosua will break it down step by step until it clicks.</div></div></div>
+              <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:var(--border-radius-md);background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">🎯</div><div><div style="font-size:13px;font-weight:500">Progress coaching</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Akosua tracks what you have learned and tells you what to focus on next.</div></div></div>
+            </div>
+            <div class="sec-label">Change grade to adjust AI</div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Use the grade selector on the sidebar. Akosua instantly adapts her language, examples, and course recommendations to your new grade level.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEACHER -->
+      <div class="view" id="view-teacher">
+        <div class="page-title">Class panel</div>
+        <div class="page-sub">Monitor student progress across all grades</div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Students</div><div class="metric-val mv-blue">24</div></div>
+          <div class="metric"><div class="metric-label">Active today</div><div class="metric-val mv-green">18</div></div>
+          <div class="metric"><div class="metric-label">Avg XP</div><div class="metric-val mv-amber">1,820</div></div>
+          <div class="metric"><div class="metric-label">Need help</div><div class="metric-val mv-coral">3</div></div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Student progress</div>
+          <table class="t-table">
+            <thead><tr><th>Student</th><th>Grade</th><th>Current course</th><th>Progress</th><th>XP</th><th>Last active</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Aisha K.</td><td><span class="sm-badge">6</span></td><td>Fractions</td><td><div class="prog-bar" style="width:70px"><div class="prog-fill" style="width:90%"></div></div></td><td style="color:#1D9E75;font-weight:500">3,210</td><td style="color:var(--color-text-secondary)">Today</td><td><span class="sp ex">Excelling</span></td></tr>
+              <tr><td>Johnson S.</td><td><span class="sm-badge">5</span></td><td>Reading</td><td><div class="prog-bar" style="width:70px"><div class="prog-fill" style="width:68%"></div></div></td><td style="color:#1D9E75;font-weight:500">2,450</td><td style="color:var(--color-text-secondary)">Today</td><td><span class="sp on">On track</span></td></tr>
+              <tr><td>Tade M.</td><td><span class="sm-badge">5</span></td><td>Geometry</td><td><div class="prog-bar" style="width:70px"><div class="prog-fill" style="width:75%"></div></div></td><td style="color:#1D9E75;font-weight:500">2,890</td><td style="color:var(--color-text-secondary)">Today</td><td><span class="sp on">On track</span></td></tr>
+              <tr><td>Kofi P.</td><td><span class="sm-badge">3</span></td><td>Phonics</td><td><div class="prog-bar" style="width:70px"><div class="prog-fill" style="width:20%"></div></div></td><td style="color:#1D9E75;font-weight:500">1,750</td><td style="color:var(--color-text-secondary)">3 days ago</td><td><span class="sp bh">Behind</span></td></tr>
+              <tr><td>Lena R.</td><td><span class="sm-badge">5</span></td><td>Life Science</td><td><div class="prog-bar" style="width:70px"><div class="prog-fill" style="width:45%"></div></div></td><td style="color:#1D9E75;font-weight:500">1,980</td><td style="color:var(--color-text-secondary)">Yesterday</td><td><span class="sp on">On track</span></td></tr>
+              <tr><td>Bolu O.</td><td><span class="sm-badge">4</span></td><td>Fractions</td><td><div class="prog-bar" style="width:70px"><div class="prog-fill" style="width:15%"></div></div></td><td style="color:#1D9E75;font-weight:500">2,100</td><td style="color:var(--color-text-secondary)">4 days ago</td><td><span class="sp bh">Behind</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let currentGrade = 5;
+let chatHistory = [];
+let qIdx = 0, qScore = 0, qAnswered = false;
+
+const gradeData = {
+  1:{name:'Grade 1',tip:'You are doing great! Today, try the Phonics & Vowels course. It will help you learn letter sounds with fun pictures and listening activities.'},
+  2:{name:'Grade 2',tip:'Try the Reading Comprehension course today. You will read short stories and answer questions about them — great for building your reading skill!'},
+  3:{name:'Grade 3',tip:'You are ready for Fractions! Start with the Fractions & Decimals course. Fractions just mean sharing things equally, like cutting a pizza into pieces.'},
+  4:{name:'Grade 4',tip:'Your Fractions progress is strong. Next, tackle Geometry & Shapes — you will learn about triangles, squares, and angles in a fun way.'},
+  5:{name:'Grade 5',tip:'You have a strong base in Fractions. Now push into Life Science Basics — it covers cells, ecosystems, and how living things grow. Perfect for your grade!'},
+  6:{name:'Grade 6',tip:'Try Earth & Space this week. You will study planets, gravity, and the solar system. Your quiz scores show you are ready for this challenge!'},
+  7:{name:'Grade 7',tip:'Focus on advanced Reading Comprehension with longer texts and inference questions. Your grade 7 AI tutor will guide you through complex passages step by step.'},
+  8:{name:'Grade 8',tip:'Algebra and pre-calculus concepts are unlocked for you. Start with the Geometry deep-dive and then move to linear equations. Ask Akosua to explain any step!'},
+  9:{name:'Grade 9',tip:'You are in the senior track! Your recommended path: Earth & Space advanced, then Biology. Akosua can help you prepare for exams with grade 9 practice questions.'}
+};
+
+const quickPrompts = {
+  1:['What is a vowel?','Help me read this word','What comes after 10?','What is a sentence?'],
+  2:['Explain this story','Help me spell a word','What is a noun?','Count by 5s'],
+  3:['What are fractions?','Help me with this quiz','What course is next?','Explain subtraction'],
+  4:['Explain geometry','What is an angle?','Help me with my quiz','What should I study?'],
+  5:['Explain fractions','What is photosynthesis?','Where do I go next?','Help with Life Science'],
+  6:['What is gravity?','Explain the solar system','Help with Earth & Space','What is my next course?'],
+  7:['Help me infer meaning','Explain this passage','What is an allegory?','Summarise this topic'],
+  8:['What is algebra?','Solve this equation','Explain linear graphs','What to study next?'],
+  9:['Explain biology cells','Help me prep for exams','What is osmosis?','Explain photosynthesis advanced']
+};
+
+const questions = [
+  {q:'What is 3/4 as a decimal?',opts:['0.25','0.5','0.75','1.0'],ans:2,exp:'3 ÷ 4 = 0.75. Three-quarters of 1 is 0.75.'},
+  {q:'Which is the largest planet in our solar system?',opts:['Earth','Saturn','Jupiter','Neptune'],ans:2,exp:'Jupiter is the largest — all other planets could fit inside it!'},
+  {q:'What does "photosynthesis" mean?',opts:['Plants breathing','Plants making food from sunlight','Plants drinking water','Plants growing roots'],ans:1,exp:'Photosynthesis = plants using sunlight + water + CO₂ to make food (sugar).'},
+  {q:'Perimeter of a square with side 5cm?',opts:['10cm','15cm','20cm','25cm'],ans:2,exp:'Perimeter = 4 × side = 4 × 5 = 20cm.'}
+];
+
+const navTitles = {dashboard:'Dashboard',courses:'Course library',quiz:'Quiz',leaderboard:'Leaderboard',ai:'AI Tutor',teacher:'Class panel'};
+const navRoles = {dashboard:'Student',courses:'Student',quiz:'Student',leaderboard:'Student',ai:'Student',teacher:'Teacher'};
+
+function go(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = navTitles[id] || id;
+  document.getElementById('role-badge').textContent = navRoles[id] || 'Student';
+}
+
+function setGrade(g, el) {
+  currentGrade = g;
+  document.querySelectorAll('.gp').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const gd = gradeData[g];
+  document.getElementById('grade-badge').textContent = 'Grade ' + g;
+  document.getElementById('dash-sub').textContent = 'Grade ' + g + ' · 3 lessons due this week';
+  document.getElementById('dash-grade-num').textContent = g;
+  document.getElementById('dash-ai-tip').textContent = gd.tip;
+  document.getElementById('course-sub').textContent = 'Courses matched to grade ' + g;
+  document.getElementById('quiz-sub').textContent = 'Questions calibrated for grade ' + g;
+  document.getElementById('ai-sub').textContent = 'Personalised help for grade ' + g + ' — ask anything about your lessons';
+  document.getElementById('ai-grade-label').textContent = 'Grade ' + g + ' mode';
+  renderQuickBtns();
+  chatHistory = [];
+  renderChat();
+  addAiMessage(getGreeting(g));
+}
+
+function getGreeting(g) {
+  const greetings = {
+    1:'Hi! I am Akosua, your learning helper! 🎉 I will use easy words to help you. What would you like to learn today?',
+    2:'Hello! I am Akosua. I am here to help you read, write, and count. What are you working on today?',
+    3:'Hey there! I am Akosua, your grade 3 tutor. We can work on fractions, reading, and more. What do you need help with?',
+    4:'Hi! I am Akosua. At grade 4, we are getting into some exciting maths and science. What topic shall we explore?',
+    5:'Hello! I am Akosua, your AKWAABA_CDN tutor for grade 5. I can help you with fractions, life science, reading, or figuring out what to study next. What\'s on your mind?',
+    6:'Hey! I am Akosua. Grade 6 covers some great topics — Earth, space, and advanced maths. What do you want to dig into?',
+    7:'Hi! I am Akosua. Grade 7 is all about deeper reading, inference, and strengthening your foundations. What can I help you with today?',
+    8:'Hello! Akosua here. Grade 8 brings algebra and geometry together. Ask me to explain any concept or help you plan your studies.',
+    9:'Hi there! I am Akosua. You are in grade 9 — the senior track. I can help you prepare for exams, explain advanced science, or guide your revision. Where shall we start?'
+  };
+  return greetings[g] || greetings[5];
+}
+
+function renderQuickBtns() {
+  const wrap = document.getElementById('quick-btns');
+  wrap.innerHTML = '';
+  (quickPrompts[currentGrade] || quickPrompts[5]).forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'qbtn';
+    b.textContent = p;
+    b.onclick = () => { document.getElementById('ai-input').value = p; sendMsg(); };
+    wrap.appendChild(b);
+  });
+}
+
+function renderChat() {
+  const wrap = document.getElementById('chat-wrap');
+  wrap.innerHTML = '';
+  chatHistory.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
+    const av = document.createElement('div');
+    av.className = 'msg-av';
+    if(m.role === 'user') { av.style.background = '#9FE1CB'; av.style.color = '#085041'; av.textContent = 'JS'; }
+    else { av.style.background = '#1D9E75'; av.style.color = '#fff'; av.textContent = 'A'; }
+    const b = document.createElement('div');
+    b.className = 'msg-bubble';
+    b.textContent = m.content;
+    d.appendChild(av); d.appendChild(b);
+    wrap.appendChild(d);
+  });
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function addAiMessage(text) {
+  chatHistory.push({role:'assistant', content:text});
+  renderChat();
+}
+
+function showTyping() {
+  const wrap = document.getElementById('chat-wrap');
+  const d = document.createElement('div');
+  d.className = 'msg ai'; d.id = 'typing-indicator';
+  const av = document.createElement('div');
+  av.className = 'msg-av'; av.style.background = '#1D9E75'; av.style.color = '#fff'; av.textContent = 'A';
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  d.appendChild(av); d.appendChild(t);
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if(t) t.remove();
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('ai-input');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  inp.value = '';
+  chatHistory.push({role:'user', content:msg});
+  renderChat();
+  showTyping();
+
+  const gradeContext = gradeData[currentGrade];
+  const systemPrompt = `You are Akosua, a warm and encouraging AI tutor inside AKWAABA_CDN, an adaptive learning management system. You are currently helping a ${gradeContext.name} student.
+
+GRADE-BASED INSTRUCTIONS:
+- Grade 1-2: Use very simple words, short sentences, lots of encouragement, compare concepts to toys/food/animals. Max 2 sentences per explanation.
+- Grade 3-4: Use clear simple language, basic analogies, step-by-step explanations. 2-3 sentences.
+- Grade 5-6: Use correct subject vocabulary, friendly tone, real-world examples. 3-4 sentences.
+- Grade 7-8: Use academic vocabulary, encourage critical thinking, reference study techniques. 4-5 sentences.
+- Grade 9: Use mature language, exam-prep framing, mention key terms and techniques. Up to 6 sentences.
+
+NAVIGATION HELP: If the student asks what to do next, where to go, or what to study, guide them to a specific course or quiz on the platform. The platform has: Phonics & Vowels (Grades 1-3), Reading Comprehension (Grades 3-5), Fractions & Decimals (Grades 3-5), Geometry & Shapes (Grades 5-6), Life Science Basics (Grade 5), Earth & Space (Grades 6+).
+
+Always be encouraging, never make the student feel bad. Keep responses concise and warm. Never write more than 6 sentences. Respond only as Akosua — no meta commentary.`;
+
+  const messages = chatHistory.map(m => ({role: m.role, content: m.content}));
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.content && data.content[0] && data.content[0].text ? data.content[0].text : 'Sorry, I could not get a response. Please try again!';
+    addAiMessage(reply);
+  } catch(e) {
+    removeTyping();
+    addAiMessage('Oops! I had trouble connecting. Please check your internet and try again.');
+  }
+}
+
+function setCat(el, cat) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.course-card').forEach(c => {
+    c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+function loadQ() {
+  const q = questions[qIdx];
+  document.getElementById('qnum').textContent = qIdx + 1;
+  document.getElementById('qtext').textContent = q.q;
+  const opts = document.getElementById('qopts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const d = document.createElement('div');
+    d.className = 'quiz-opt'; d.textContent = o;
+    d.onclick = () => answerQ(i, d);
+    opts.appendChild(d);
+  });
+  document.getElementById('qfb').className = 'qfb';
+  document.getElementById('nxtbtn').style.display = 'none';
+  document.getElementById('rstbtn').style.display = 'none';
+  qAnswered = false;
+}
+
+function answerQ(i, el) {
+  if(qAnswered) return;
+  qAnswered = true;
+  const q = questions[qIdx];
+  document.querySelectorAll('.quiz-opt')[q.ans].classList.add('corr');
+  const fb = document.getElementById('qfb');
+  if(i === q.ans) { qScore++; el.classList.add('sel'); fb.className = 'qfb corr show'; fb.textContent = '✓ Correct! ' + q.exp; }
+  else { el.classList.add('wrng'); fb.className = 'qfb wrng show'; fb.textContent = '✗ Not quite. ' + q.exp; }
+  document.getElementById('qscore').textContent = 'Score: ' + qScore;
+  if(qIdx < questions.length - 1) document.getElementById('nxtbtn').style.display = '';
+  else { document.getElementById('rstbtn').style.display = ''; fb.textContent += ' Done! Final: ' + qScore + '/' + questions.length; }
+}
+
+function nextQ() { qIdx++; loadQ(); }
+function restartQ() { qIdx = 0; qScore = 0; document.getElementById('qscore').textContent = 'Score: 0'; loadQ(); }
+
+setGrade(5, document.querySelector('.gp.active'));
+loadQ();
+</script>
